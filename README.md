@@ -1,4 +1,4 @@
-# GTFreeFlyer's WWII Carrier Recovery Script for DCS World  
+# GTFreeFlyer's WWII Recovery Script for DCS World  
 
 ## OVERVIEW:  
 This script is for DCS World and has three main features:  
@@ -73,7 +73,7 @@ CONDITIONS: TIME MORE, 1 second
 ACTION 1: DO SCRIPT FILE - Navigate to where you saved mist.lua and select it.  
   
 5. Create the 2nd trigger:  
-TYPE: ONCE, NAME: Load WWII Carrier Recovery Script  
+TYPE: ONCE, NAME: Load WWII Recovery Script  
 CONDITIONS: TIME MORE, 5 seconds  (we want to wait a few seconds to make sure all the units have populated in the mission)  
 ACTIONS: DO SCRIPT FILE - Navigate to the extracted DCSWWIICarrierRecovery folder and select 'GTFreeFlyers WWII Recovery v1.0.lua' (or whatever the latest version number is).   
 You do not need to open or edit the .lua file. Just load it into the mission.  
@@ -155,8 +155,8 @@ Video tutorial by vCTF-58: https://youtu.be/XJ7T8LTq7Y0?si=9prA_tbjedNAvJGW
 ![15](BriefingSlides/Slide16.jpg)
 
 ## Landing Signal Officer (LSO) Lt. Leroy Flamingo
-The LSO will appear automatically as you are at the 90 coming around for final. He's there to help get you aligned, and also double-checks your aircraft configuration for landing. Learn the signals below.
-![LSO](BriefingSlides/Slide1.jpg)
+The LSO will appear automatically as you are at the 90 coming around for final. He's there to help get you aligned, and also double-checks your aircraft configuration for landing. Learn the signals below.  
+![LSO](References/LSO_Kneeboard_sq.jpg)
 
 ## Carrier Auto Wind Alignment
 There's not much to this that isn't already explained in the [Features](#carrier-auto-wind-alignment-feature) above.  
