@@ -8,9 +8,6 @@ This script is for DCS World and has three main features:
   
 More details are below...
 
-## PLEASE NOTE:
-The script is not yet available to public. You will not find it in this repository, so don't bother with the download and installation sections below quite yet. For a limited time, it is only available to play with on vCTF-58's server. The Virtual Carrier Task Force 58's aim is to recreate the Pacific War as accurately as possible through extensive research and mission building. Please visit the Discord here: https://discord.gg/yU9taPJC8X
-
 ## Table of Contents
 * [Features](#features)
 * [Download](#download)
@@ -58,7 +55,7 @@ Source: https://github.com/GTFreeFlyer/DCS_WWII_Carrier_Recovery
    * Please click the Watch button and Star button at the top of the GitHub page to receive notices when there are updates.  
    * Please click Issues at the top of the GitHub page to report bugs and request new features.
 
-1. From the GitHub page, click Releases on the right side, and click DCSWWIICarrierRecovery_v1.zip to download it. (You do not need to download the Source code zip or tar.gz).  
+1. From the GitHub page, click Releases on the right side, and click DCSWWIICarrierRecovery_vX.X.zip to download it. (You do not need to download the Source code zip or tar.gz).  
      
 2. Extract the .zip anywhere you like on your PC   
   
@@ -75,13 +72,13 @@ ACTION 1: DO SCRIPT FILE - Navigate to where you saved mist.lua and select it.
 5. Create the 2nd trigger:  
 TYPE: ONCE, NAME: Load WWII Recovery Script  
 CONDITIONS: TIME MORE, 5 seconds  (we want to wait a few seconds to make sure all the units have populated in the mission)  
-ACTIONS: DO SCRIPT FILE - Navigate to the extracted DCSWWIICarrierRecovery folder and select 'GTFreeFlyers WWII Recovery v1.0.lua' (or whatever the latest version number is).   
+ACTIONS: DO SCRIPT FILE - Navigate to the extracted DCSWWIICarrierRecovery folder and select 'GTFreeFlyers WWII Recovery v2.6.lua' (or whatever the latest version number is).   
 You do not need to open or edit the .lua file. Just load it into the mission.  
   
 6. Create the 3rd trigger:  
 TYPE: ONCE, NAME: Load LSO Images  
 CONDITIONS: FLAG EQUALS, Flag: 999, Value: 999 (we are creating a flag that will never execute, but this is what is required to load the images into the .miz)  
-ACTIONS: PICTURE TO ALL - Navigate to the extracted DCSWWIICarrierRecovery folder and select one of the .png files from LSO images folder. Create another action and select another .png from that folder. Repeat until all .png files are loaded (approx. 32 images, 32 actions).  
+ACTIONS: PICTURE TO ALL - Navigate to the extracted DCSWWIICarrierRecovery folder and select one of the .png files from LSO images folder. Create another action and select another .png from that folder. Repeat until all 34 .png files are loaded.  
   
 7. Create the 4th trigger (optional, and recommended, if you want the sound effects):  
 TYPE: ONCE, NAME: Load Sounds  
