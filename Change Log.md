@@ -2,6 +2,12 @@
 -------------------------------------------------------------------------------------  
 GTFreeFlyer's WWII Carrier Recovery Script for DCS World, created March 2026  
 -------------------------------------------------------------------------------------  
+v2.7
+Changes by GTFreeFlyer, TBD
+  * Updated comment in bank angle scoring from 1 point per 2 deg to 1 point per 1 deg.  Only comment was wrong.  Math was correct.  
+  * Was 1 minute, now 2 minutes after folding wings on boat will cause the ship to return back to course. This gives the last plane more time to get parked before the hard turn.  
+  * Added protection against nil shipUnit in v2.7 inside the checkForNewCarriers() function  
+-------------------------------------------------------------------------------------  
 v2.6
 Changes by GTFreeFlyer, October 16, 2026   
   * Added new user settings to allow random WOD and steering offset to simulate human error and consistency in the ability to keep the boat pointed perfectly into the wind.

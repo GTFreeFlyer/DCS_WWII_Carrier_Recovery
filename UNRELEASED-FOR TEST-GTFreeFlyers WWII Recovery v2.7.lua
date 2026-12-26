@@ -699,7 +699,7 @@ local function scoreAltitude(player, carrier)
 end
 ------------------------------------------------------------------------------------------------------------------------------------------------
 local function scoreBankAngle(player)
-    --current logic: 1 point deduction for each 2 deg of bank angle outside the target bank angle range, but no deductions if within the target bank angle range. maximum 10 points deduction
+    --current logic: 1 point deduction for each 1 deg of bank angle outside the target bank angle range, but no deductions if within the target bank angle range. maximum 10 points deduction
     local seg = flightSegments[player.CurrentFlightSegment]
     if not seg or not seg.bankAngle then return end --protect against nil
 
@@ -2061,86 +2061,88 @@ end
 ------------------------------------------------------------------------------------------------------------------------------------------------
 --periodically check for new carriers that may have spawned in the mission and add them to the carriers table
 local function checkForNewCarriers()
-    --printDebug("Checking for new carriers...")
+    printDebug("Checking for new carriers...")
     timer.scheduleFunction(checkForNewCarriers, {}, timer.getTime() + refreshRateCheckForNewCarriers)
 
     local shipUnitNames = mist.makeUnitTable( { '[all][ship]' } ) --returns a table of all player unit names in the mission
-    --printDebug(string.format("Found %d ship units in the mission", #shipUnitNames))
+    printDebug(string.format("Found %d ship units in the mission", #shipUnitNames))
     for _, unitName in ipairs(shipUnitNames) do
         local shipUnit = Unit.getByName(unitName)
-        --printDebug(string.format("Checking ship unit: %s", unitName))
-        for _, typeName in ipairs(carrierTypes) do
-            --printDebug(string.format("Checking unit %s of type %s against carrier type %s", shipUnit:getName(), shipUnit:getTypeName(), typeName))
-            if shipUnit:isActive() and shipUnit:getTypeName() == typeName then
-                --printDebug(string.format("Found a match for carrier type %s: %s", typeName, shipUnit:getName()))
+        printDebug(string.format("Checking ship unit: %s", unitName))
+        if shipUnit then
+            for _, typeName in ipairs(carrierTypes) do
+                printDebug(string.format("Checking unit %s of type %s against carrier type %s", shipUnit:getName(), shipUnit:getTypeName(), typeName))
+                if shipUnit:isActive() and shipUnit:getTypeName() == typeName then
+                    printDebug(string.format("Found a match for carrier type %s: %s", typeName, shipUnit:getName()))
 
-                local exists = false
-                for _, carrier in ipairs(carriers) do
-                    if carrier.UnitName == shipUnit:getName() then
-                        exists = true
-                        --printDebug(string.format("%s already exists in the carriers list", shipUnit:getName()))
-                        break
-                    end
-                end
-
-                if not exists then
-                    --check if this unit is in the excludeUnitNames table or if its group is in the excludeGroupNames table
-                    local excludeUnit = false
-                    for _, excludedName in ipairs(excludeUnitNames) do
-                        if shipUnit:getName() == excludedName then
-                            excludeUnit = true
+                    local exists = false
+                    for _, carrier in ipairs(carriers) do
+                        if carrier.UnitName == shipUnit:getName() then
+                            exists = true
+                            printDebug(string.format("%s already exists in the carriers list", shipUnit:getName()))
                             break
                         end
                     end
 
-                    local shipGroup = shipUnit:getGroup()
-                    local excludeGroup = false
-                    if shipGroup then
-                        for _, excludedGroupName in ipairs(excludeGroupNames) do
-                            if shipGroup:getName() == excludedGroupName then
-                                excludeGroup = true
+                    if not exists then
+                        --check if this unit is in the excludeUnitNames table or if its group is in the excludeGroupNames table
+                        local excludeUnit = false
+                        for _, excludedName in ipairs(excludeUnitNames) do
+                            if shipUnit:getName() == excludedName then
+                                excludeUnit = true
                                 break
                             end
                         end
-                    end
 
-                    if excludeUnit or excludeGroup then
-                        --printDebug("Skipping carrier " .. shipUnit:getName() .. " because it is in the exclude list")
-                        break
-                    else                        
-                        --check if in a new group...
-                        local groupName = shipGroup:getName()
-                        if not carrierGroups[groupName] then
-                            carrierGroups[groupName] = {mist.utils.deepCopy(shipGroup)}
-                            carrierGroups[groupName].RouteOverride = false
-                            env.info("Found new carrier group: " .. groupName .. " and added to carrierGroups list")
-
-                            --find the closest group from the fleetGroups table that this carrier group should follow, if there is one
-                            local closestGroup = nil
-                            local closestDistance = nil
-                            local carrierGroupPos = shipGroup:getUnit(1):getPoint()
-                            for _, fleetGroupObj in ipairs(fleetGroups) do
-                                local fleetGroupPos = fleetGroupObj:getUnit(1):getPoint()
-                                local dx = carrierGroupPos.x - fleetGroupPos.x
-                                local dz = carrierGroupPos.z - fleetGroupPos.z
-                                local distance = math.sqrt(dx^2 + dz^2) --meters
-                                if not closestDistance or distance < closestDistance then
-                                    closestDistance = distance
-                                    closestGroup = fleetGroupObj
+                        local shipGroup = shipUnit:getGroup()
+                        local excludeGroup = false
+                        if shipGroup then
+                            for _, excludedGroupName in ipairs(excludeGroupNames) do
+                                if shipGroup:getName() == excludedGroupName then
+                                    excludeGroup = true
+                                    break
                                 end
-                            end
-                            if closestGroup and closestDistance < fleetDetectDistance * 1852 then
-                                carrierGroups[groupName].GroupToFollow = mist.utils.deepCopy(closestGroup)
-                                env.info("Carrier group " .. groupName .. " will follow fleet group " .. closestGroup:getName())
                             end
                         end
 
-                        --printDebug(string.format("%s does not exist in the carriers list, adding it now", shipUnit:getName()))
-                        local newCV = CV:new(shipUnit)
-                        table.insert(carriers, newCV)
-                        env.info("Found carrier: " .. shipUnit:getName() .. " and added to list")
+                        if excludeUnit or excludeGroup then
+                            printDebug("Skipping carrier " .. shipUnit:getName() .. " because it is in the exclude list")
+                            break
+                        else                        
+                            --check if in a new group...
+                            local groupName = shipGroup:getName()
+                            if not carrierGroups[groupName] then
+                                carrierGroups[groupName] = {mist.utils.deepCopy(shipGroup)}
+                                carrierGroups[groupName].RouteOverride = false
+                                env.info("Found new carrier group: " .. groupName .. " and added to carrierGroups list")
+
+                                --find the closest group from the fleetGroups table that this carrier group should follow, if there is one
+                                local closestGroup = nil
+                                local closestDistance = nil
+                                local carrierGroupPos = shipGroup:getUnit(1):getPoint()
+                                for _, fleetGroupObj in ipairs(fleetGroups) do
+                                    local fleetGroupPos = fleetGroupObj:getUnit(1):getPoint()
+                                    local dx = carrierGroupPos.x - fleetGroupPos.x
+                                    local dz = carrierGroupPos.z - fleetGroupPos.z
+                                    local distance = math.sqrt(dx^2 + dz^2) --meters
+                                    if not closestDistance or distance < closestDistance then
+                                        closestDistance = distance
+                                        closestGroup = fleetGroupObj
+                                    end
+                                end
+                                if closestGroup and closestDistance < fleetDetectDistance * 1852 then
+                                    carrierGroups[groupName].GroupToFollow = mist.utils.deepCopy(closestGroup)
+                                    env.info("Carrier group " .. groupName .. " will follow fleet group " .. closestGroup:getName())
+                                end
+                            end
+
+                            printDebug(string.format("%s does not exist in the carriers list, adding it now", shipUnit:getName()))
+                            local newCV = CV:new(shipUnit)
+                            table.insert(carriers, newCV)
+                            env.info("Found carrier: " .. shipUnit:getName() .. " and added to list")
+                        end
+                        break
                     end
-                    break
                 end
             end
         end
@@ -2397,12 +2399,12 @@ function updateCarrierData()
                 if carrierGroups[carrier.GroupName].RouteOverride == true and carrier.PilotsInAirspace == 0 then
                     --if the carrier group has an overridden route and there are no human-piloted aircraft in its airspace, resume its original course
 
-                    --start a 1 minute timer to ensure no one is trying to respawn on the carrier before resuming the original course
+                    --start a 2 minute timer to ensure no one is trying to respawn on the carrier before resuming the original course
                     if not carrierGroups[carrier.GroupName].Timer then
                         carrierGroups[carrier.GroupName].Timer = timer.getTime()
                     end
 
-                    if timer.getTime() - carrierGroups[carrier.GroupName].Timer > 60 then
+                    if timer.getTime() - carrierGroups[carrier.GroupName].Timer > 120 then
                         printDebug(string.format("Carrier group %s timer expired, checking now to resume original course", carrier.GroupName))
                         --first, check that no other carriers in the same group still have human-piloted aircraft in their airspace before resuming the original course
                         local anyCarriersInSameGroupHavePilots = false
